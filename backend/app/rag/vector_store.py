@@ -12,18 +12,35 @@ logger = logging.getLogger("copilot.vectorstore")
 class VectorStore:
     def __init__(self):
         self.persist_dir = settings.CHROMA_PERSIST_DIR
-        os.makedirs(self.persist_dir, exist_ok=True)
+        self.client = None
+        self.doc_collection = None
+        self.tax_collection = None
+        self._init_client()
 
-        self.client = chromadb.PersistentClient(path=self.persist_dir)
-        self.doc_collection = self.client.get_or_create_collection(
-            name="document_chunks",
-            metadata={"hnsw:space": "cosine"}
-        )
-        self.tax_collection = self.client.get_or_create_collection(
-            name="tax_knowledge",
-            metadata={"hnsw:space": "cosine"}
-        )
-        logger.info("ChromaDB VectorStore initialized successfully.")
+    def _init_client(self):
+        try:
+            os.makedirs(self.persist_dir, exist_ok=True)
+            self.client = chromadb.PersistentClient(path=self.persist_dir)
+        except Exception as e:
+            logger.warning(f"Persistent ChromaDB init failed ({e}), falling back to EphemeralClient.")
+            try:
+                self.client = chromadb.EphemeralClient()
+            except Exception as ex:
+                logger.error(f"Ephemeral ChromaDB init failed: {ex}")
+                return
+
+        try:
+            self.doc_collection = self.client.get_or_create_collection(
+                name="document_chunks",
+                metadata={"hnsw:space": "cosine"}
+            )
+            self.tax_collection = self.client.get_or_create_collection(
+                name="tax_knowledge",
+                metadata={"hnsw:space": "cosine"}
+            )
+            logger.info("ChromaDB VectorStore initialized successfully.")
+        except Exception as e:
+            logger.error(f"ChromaDB collection creation failed: {e}")
 
     def add_document_chunks(
         self,
@@ -35,6 +52,10 @@ class VectorStore:
         documents = []
         embeddings = []
         metadatas = []
+
+        if not self.doc_collection:
+            logger.warning("VectorStore doc_collection not initialized, skipping document indexing.")
+            return []
 
         for chunk in chunks:
             vector_id = f"doc_{document_id}_{chunk['chunk_index']}"
@@ -96,6 +117,9 @@ class VectorStore:
         top_k: int = 5,
         document_id: Optional[str] = None
     ) -> List[Dict[str, Any]]:
+        if not self.doc_collection or self.doc_collection.count() == 0:
+            return []
+
         query_embedding = embedding_service.embed_query(query)
         where_clause = {"user_id": user_id}
         if document_id:
@@ -130,7 +154,7 @@ class VectorStore:
         tax_year: Optional[str] = None,
         top_k: int = 5
     ) -> List[Dict[str, Any]]:
-        if self.tax_collection.count() == 0:
+        if not self.tax_collection or self.tax_collection.count() == 0:
             return []
 
         query_embedding = embedding_service.embed_query(query)

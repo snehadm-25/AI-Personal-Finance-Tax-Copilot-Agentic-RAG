@@ -19,28 +19,22 @@ def seed_demo_data():
     db: Session = SessionLocal()
 
     try:
-        # 1. Ensure Demo PDFs exist
-        from app.database.create_sample_pdfs import create_sample_pdf
-        pdf_dir = "data/sample_documents"
-        os.makedirs(pdf_dir, exist_ok=True)
-        demo_pdf_path = os.path.join(pdf_dir, "AI_Finance_Tax_Copilot_Demo_Knowledge_Guide_2026.pdf")
-        
-        # Always regenerate demo PDF to ensure latest exact facts
-        from app.database import create_sample_pdfs
-        create_sample_pdfs.main() if hasattr(create_sample_pdfs, 'main') else None
+        # 1. Quick check: if demo user exists, DB is already seeded!
+        existing_user = db.query(User).filter(User.email == "demo@example.com").first()
+        if existing_user:
+            logger.info("Demo data already seeded, skipping startup seed.")
+            return
 
         # 2. Create Demo User
-        demo_user = db.query(User).filter(User.email == "demo@example.com").first()
-        if not demo_user:
-            demo_user = User(
-                email="demo@example.com",
-                hashed_password=get_password_hash("Password123!"),
-                full_name="Alex Morgan (Demo Account)"
-            )
-            db.add(demo_user)
-            db.commit()
-            db.refresh(demo_user)
-            logger.info(f"Created demo user: {demo_user.email}")
+        demo_user = User(
+            email="demo@example.com",
+            hashed_password=get_password_hash("Password123!"),
+            full_name="Alex Morgan (Demo Account)"
+        )
+        db.add(demo_user)
+        db.commit()
+        db.refresh(demo_user)
+        logger.info(f"Created demo user: {demo_user.email}")
 
         user_id = demo_user.id
 
