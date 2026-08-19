@@ -1,0 +1,252 @@
+{
+  "info": {
+    "name": "AI Personal Finance & Tax Copilot — Agentic RAG API",
+    "description": "Complete Postman API Collection for AI Personal Finance & Tax Copilot containing Auth, Financial CRUD, Budgets, Documents RAG, Copilot Agent Chat, and Tax endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex.morgan@example.com\",\n  \"password\": \"Password123!\",\n  \"full_name\": \"Alex Morgan\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.environment.set(\"access_token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Financials",
+      "item": [
+        {
+          "name": "Get Financial Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "List Incomes",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/income",
+              "host": ["{{base_url}}"],
+              "path": ["api", "income"]
+            }
+          }
+        },
+        {
+          "name": "Create Income Entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 8500.00,\n  \"category\": \"Salary\",\n  \"date\": \"2026-08-01\",\n  \"description\": \"Senior AI Engineer Salary\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/income",
+              "host": ["{{base_url}}"],
+              "path": ["api", "income"]
+            }
+          }
+        },
+        {
+          "name": "List Expenses",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/expenses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "expenses"]
+            }
+          }
+        },
+        {
+          "name": "Create Expense Entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2200.00,\n  \"category\": \"Housing\",\n  \"date\": \"2026-08-02\",\n  \"description\": \"Monthly Rent Payment\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/expenses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "expenses"]
+            }
+          }
+        },
+        {
+          "name": "Get Category Budgets",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/budgets?month_year=2026-08",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budgets"],
+              "query": [
+                { "key": "month_year", "value": "2026-08" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Copilot Agentic RAG",
+      "item": [
+        {
+          "name": "Send Message to AI Copilot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Calculate tax estimate for $95,000 annual income and summarize my monthly expense trends.\",\n  \"tax_year_filter\": \"2024\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/copilot/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "copilot", "chat"]
+            }
+          }
+        },
+        {
+          "name": "List Conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/copilot/conversations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "copilot", "conversations"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tax & Health",
+      "item": [
+        {
+          "name": "Calculate Tax Liability Estimate",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"annual_income\": 95000.0,\n  \"filing_status\": \"single\",\n  \"deductions\": 0,\n  \"tax_year\": \"2024\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tax/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tax", "estimate"]
+            }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
